@@ -10,6 +10,5 @@
     "enabled": {"type": "bool", "name": "Enable predictive buffer", "default": true},
     "ticks": {"type": "int", "name": "Prediction ticks (1–64)", "default": 16, "min": 1, "max": 64},
     "ball-mode": {"type": "bool", "name": "Enable ball buffer", "default": true}
-  },
-  "dependencies": {"geode": ">=4.0.0"}
+  }
 }
