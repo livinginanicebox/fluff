@@ -1,5 +1,5 @@
 {
-  "geode": "4.0.0",
+  "geode": "6.1.0",
   "gd": {"win": "2.2091", "mac": "2.2091", "android": "2.2091"},
   "id": "fluff.predictive-buffer",
   "name": "Predictive Input Buffer",
