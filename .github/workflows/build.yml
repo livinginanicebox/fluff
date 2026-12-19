@@ -35,12 +35,23 @@ jobs:
           fi
           python - <<'PY'
           from pathlib import Path
+          import re
           parts = []
           for name in ("configure-diagnostic.txt", "build-diagnostic.txt"):
               path = Path(name)
-              if path.exists():
-                  parts.append(f"--- {name} ---\n" + path.read_text(errors="replace")[-8000:])
-          message = "\n".join(parts)[-12000:]
+              if not path.exists():
+                  continue
+              lines = path.read_text(errors="replace").splitlines()
+              matches = [i for i, line in enumerate(lines) if re.search(r"error:|fatal error|FAILED:|undefined reference|CMake Error|Error [A-Z]+", line, re.I)]
+              if matches:
+                  selected = set()
+                  for index in matches:
+                      selected.update(range(max(0, index - 2), min(len(lines), index + 4)))
+                  excerpt = "\n".join(lines[i] for i in sorted(selected))
+              else:
+                  excerpt = "\n".join(lines[-40:])
+              parts.append(f"--- {name} ---\n{excerpt}")
+          message = "\n".join(parts)[-10000:]
           escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::error::{escaped}")
           PY
