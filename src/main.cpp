@@ -2,7 +2,6 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <Geode/modify/PlayerObject.hpp>
 #include <Geode/utils/Keyboard.hpp>
 #include <algorithm>
 #include <chrono>
@@ -15,6 +14,8 @@ namespace {
     int g_f3Count = 0;
     double g_lastF3 = 0.0;
     bool g_panelOpen = false;
+    bool g_keyboardListenerInstalled = false;
+    bool g_menuActive = false;
     bool g_firingQueued = false;
     bool g_hasQueuedPress = false;
     bool g_queuedForPlayer1 = true;
@@ -137,30 +138,23 @@ namespace {
 }
 
 class $modify(PredictiveMenuLayer, MenuLayer) {
-    struct Fields { EventListener<KeyboardInputEvent> listener; };
     bool init() {
         if (!MenuLayer::init()) return false;
-        m_fields->listener.bind([](KeyboardInputData& event) {
-            if (event.key != cocos2d::KEY_F3 || event.action != KeyboardInputData::Action::Press) return;
-            double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
-            if (now - g_lastF3 > .8) g_f3Count = 0;
-            g_lastF3 = now;
-            if (++g_f3Count >= 4) { g_f3Count = 0; openPanel(); }
-        });
-        m_fields->listener.listen();
+        if (!g_keyboardListenerInstalled) {
+            KeyboardInputEvent().listen([](KeyboardInputData& event) {
+                if (!g_menuActive || event.key != cocos2d::KEY_F3 || event.action != KeyboardInputData::Action::Press) return false;
+                double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+                if (now - g_lastF3 > .8) g_f3Count = 0;
+                g_lastF3 = now;
+                if (++g_f3Count >= 4) { g_f3Count = 0; openPanel(); }
+                return false;
+            }).leak();
+            g_keyboardListenerInstalled = true;
+        }
         return true;
     }
-};
-
-class $modify(PredictivePlayerObject, PlayerObject) {
-    struct Fields { CCPoint previous{}; float vx = 0.f; bool initialized = false; };
-    void update(float dt) {
-        PlayerObject::update(dt);
-        auto position = getPosition();
-        if (m_fields->initialized) m_fields->vx = position.x - m_fields->previous.x;
-        m_fields->previous = position;
-        m_fields->initialized = true;
-    }
+    void onEnter() { MenuLayer::onEnter(); g_menuActive = true; }
+    void onExit() { g_menuActive = false; MenuLayer::onExit(); }
 };
 
 class $modify(PredictiveGameLayer, GJBaseGameLayer) {
@@ -184,7 +178,7 @@ class $modify(PredictivePlayLayer, PlayLayer) {
             auto* player = i == 0 ? m_player1 : m_player2;
             if (!player) { g_hasPreviousPosition[i] = false; continue; }
             auto pos = player->getPosition();
-            if (g_hasPreviousPosition[i]) g_horizontalSpeed[i] = pos.x - g_previousPosition[i].x;
+            if (g_hasPreviousPosition[i]) g_horizontalSpeed[i] = (pos.x - g_previousPosition[i].x) / std::max(1.f, dt * 240.f);
             g_previousPosition[i] = pos; g_hasPreviousPosition[i] = true;
         }
         if (!g_hasQueuedPress || g_queuedLayer != this) return;
