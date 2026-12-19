@@ -24,6 +24,19 @@ jobs:
           target: Win64
           sdk: latest
 
+      - name: Surface build diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if [ -d build ]; then
+            cmake --build build --verbose > build-diagnostic.txt 2>&1 || true
+            tail -n 80 build-diagnostic.txt | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          else
+            echo "::error::The Geode build action failed before creating the CMake build directory."
+          fi
+
       - name: Upload .geode package
         uses: actions/upload-artifact@v4
         with:
