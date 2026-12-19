@@ -42,12 +42,12 @@ jobs:
               if not path.exists():
                   continue
               lines = path.read_text(errors="replace").splitlines()
-              matches = [i for i, line in enumerate(lines) if re.search(r"error:|fatal error|FAILED:|undefined reference|CMake Error|Error [A-Z]+", line, re.I)]
+              matches = [i for i, line in enumerate(lines) if re.search(r":\s*(?:fatal )?error:", line, re.I) or "CMake Error" in line or "undefined reference" in line]
               if matches:
                   selected = set()
                   for index in matches:
                       selected.update(range(max(0, index - 2), min(len(lines), index + 4)))
-                  excerpt = "\n".join(lines[i] for i in sorted(selected))
+                  excerpt = "\n".join(lines[i][:500] for i in sorted(selected))
               else:
                   excerpt = "\n".join(lines[-40:])
               parts.append(f"--- {name} ---\n{excerpt}")
