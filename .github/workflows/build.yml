@@ -23,6 +23,7 @@ jobs:
         with:
           target: Win64
           sdk: latest
+          bindings-ref: main
 
       - name: Surface build diagnostics
         if: failure()
