@@ -28,13 +28,15 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          if [ -d build ]; then
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_SCAN_FOR_MODULES=OFF '-DGEODE_CODEGEN_CMAKE_ARGS=-DCMAKE_C_COMPILER=clang;-DCMAKE_CXX_COMPILER=clang++;-G Ninja' -G Ninja -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DGEODE_DONT_INSTALL_MODS=ON -DGEODE_TARGET_PLATFORM=Win64 > configure-diagnostic.txt 2>&1 || true
+          tail -n 100 configure-diagnostic.txt | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+          if [ -f build/build.ninja ]; then
             cmake --build build --verbose > build-diagnostic.txt 2>&1 || true
-            tail -n 80 build-diagnostic.txt | while IFS= read -r line; do
+            tail -n 100 build-diagnostic.txt | while IFS= read -r line; do
               echo "::error::$line"
             done
-          else
-            echo "::error::The Geode build action failed before creating the CMake build directory."
           fi
 
       - name: Upload .geode package
