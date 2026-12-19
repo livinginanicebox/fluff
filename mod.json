@@ -1,0 +1,15 @@
+{
+  "geode": "4.0.0",
+  "gd": {"win": "2.2091", "mac": "2.2091", "android": "2.2091"},
+  "id": "fluff.predictive-buffer",
+  "name": "Predictive Input Buffer",
+  "version": "1.0.0",
+  "developer": "Fluff",
+  "description": "Hazard-aware predictive input buffering with a configurable 1–64 tick horizon and ball mode.",
+  "settings": {
+    "enabled": {"type": "bool", "name": "Enable predictive buffer", "default": true},
+    "ticks": {"type": "int", "name": "Prediction ticks (1–64)", "default": 16, "min": 1, "max": 64},
+    "ball-mode": {"type": "bool", "name": "Enable ball buffer", "default": true}
+  },
+  "dependencies": {"geode": ">=4.0.0"}
+}

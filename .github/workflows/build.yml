@@ -1,0 +1,32 @@
+name: Build Geode mod
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x64 .geode
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build package
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Win64
+          sdk: latest
+
+      - name: Upload .geode package
+        uses: actions/upload-artifact@v4
+        with:
+          name: predictive-input-buffer-win64
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
